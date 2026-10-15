@@ -161,6 +161,30 @@ button { -webkit-tap-highlight-color: transparent; }
 .teacher:active .start { transform: scale(0.97); }
 .past { min-height: 22px; font-size: 13px; color: var(--gold); }
 
+/* ── مساعدين المواد: نفس البرواز بحجم أصغر، 4 في الصف (2 على الموبايل) ── */
+.assistants-wrap { margin-top: clamp(56px, 9vw, 96px); }
+.assistants-title {
+  display: flex; align-items: center; gap: 16px; margin: 0 auto 32px; max-width: 760px;
+  font-family: var(--display); font-weight: 700; font-size: clamp(22px, 3vw, 28px); color: var(--gold-hi);
+}
+.assistants-title::before, .assistants-title::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold)); }
+.assistants-title::after { background: linear-gradient(90deg, var(--gold), transparent); }
+.assistants {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 190px)); gap: clamp(18px, 3.5vw, 40px);
+  justify-content: center; align-items: start;
+}
+.teacher.small { gap: 10px; }
+.teacher.small:nth-child(2) { animation-delay: 0.08s; }
+.teacher.small:nth-child(3) { animation-delay: 0.16s; }
+.teacher.small:nth-child(4) { animation-delay: 0.24s; }
+.teacher.small .frame { padding: 5px; }
+.teacher.small .frame::before { inset: 3px; }
+.teacher.small .frame::after { inset: 5px; }
+.teacher.small .arch { background: #050505; }
+.teacher.small .t-name { margin-top: 6px; font-size: clamp(17px, 2.2vw, 20px); }
+.teacher.small .subject { font-size: 13.5px; }
+.teacher.small .start { min-height: 44px; padding: 0 20px; font-size: 14px; }
+
 @keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
 @keyframes frame-draw { from { background-position: 100% 50%; filter: brightness(0.6); } to { background-position: 0% 50%; filter: none; } }
 @keyframes leaf-sweep { from { background-position: 100% 0; } to { background-position: 0% 0; } }
@@ -394,6 +418,7 @@ button { -webkit-tap-highlight-color: transparent; }
   .intro { margin: 34px auto 34px; }
   .intro p { font-size: 15.5px; }
   .teachers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .assistants { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; }
   .frame { padding: 5px; }
   .frame::before { inset: 3px; }
   .frame::after { inset: 5px; }

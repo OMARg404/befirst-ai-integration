@@ -1,9 +1,10 @@
 /*
- * الدعم العلمي AI — واجهة Be First لمدرسين الـ AI (عبدالجواد للكيمياء، الباشا للتاريخ).
+ * الدعم العلمي AI — واجهة Be First لمدرسين الـ AI (عبدالجواد للكيمياء، الباشا للتاريخ)
+ *   + مساعدين المواد: الفيزياء، الأحياء والجيولوجيا، العربي، الإنجليزي.
  *
  * التضمين في منصة Be First (iframe أو لينك مباشر)، وبيانات الطالب بتتبعت في الرابط:
  *   https://aiservice.magacademy.co/befirst-ai/?student_id=123&student_name=محمد علي&grade_name=2 ثانوي
- *   (اختياري) &teacher=jawad|elbasha  → يفتح المحادثة على طول
+ *   (اختياري) &teacher=jawad|elbasha|physics|biogeo|arabic|english  → يفتح المحادثة على طول
  * أو من الصفحة الأم بـ postMessage:
  *   iframe.contentWindow.postMessage({ type: "befirst-ai:student", student_id, student_name, grade_name }, "*")
  *   ⚠️ لو متضمّن كـ iframe لازم allow="camera" عشان زرار التصوير يفتح الكاميرا جوه الصفحة:
@@ -41,7 +42,63 @@
       greeting: "أهلاً بيك، أنا الباشا AI. اسألني في أي درس تاريخ أو ابعت صورة السؤال، ونذاكره سوا.",
       suggestions: ["لخصلي أسباب الحملة الفرنسية", "إيه أهم إنجازات محمد علي؟", "ذاكرلي الدرس ده في نقط"],
     },
+    // مساعدين المواد (من غير مدرس): أيقونة بدل الصورة، وكارت صغير في قسم "مساعدين المواد".
+    // platform: "befirst" → السيرفر بيستخدم برومبت Be First (chemistry_api prompts.PLATFORM_INTROS) بدل OmGaAI
+    physics: {
+      assistant: true,
+      name: "مساعد الفيزياء",
+      short: "مساعد الفيزياء",
+      subject: "الفيزياء",
+      highlight: "chemistry",
+      photo: "img/physics.svg",
+      thumb: "img/physics.svg",
+      endpoint: "/ask-by-question-id-physics-stream",
+      platform: "befirst",
+      greeting: "أهلاً بيك، أنا مساعد الفيزياء في Be First. ابعتلي أي سؤال أو مسألة فيزياء — اكتبها أو صوّرها — ونحلها سوا.",
+      suggestions: ["اشرحلي قانون أوم ببساطة", "إزاي أحل مسائل قاعدة اليد اليمنى؟", "إيه الفرق بين التوالي والتوازي؟"],
+    },
+    biogeo: {
+      assistant: true,
+      name: "مساعد الأحياء والجيولوجيا",
+      short: "مساعد الأحياء",
+      subject: "الأحياء والجيولوجيا",
+      highlight: "biogeo",
+      photo: "img/biogeo.svg",
+      thumb: "img/biogeo.svg",
+      endpoint: "/ask-by-question-id-biogeo-stream",
+      platform: "befirst",
+      greeting: "أهلاً بيك، أنا مساعد الأحياء والجيولوجيا في Be First. اسألني في أي درس أو ابعت صورة السؤال.",
+      suggestions: ["اشرحلي تضاعف الـ DNA", "إيه الفرق بين الصخور النارية والرسوبية؟", "لخصلي الدعامة والحركة في نقط"],
+    },
+    arabic: {
+      assistant: true,
+      name: "مساعد اللغة العربية",
+      short: "مساعد العربي",
+      subject: "اللغة العربية",
+      highlight: "arabic",
+      photo: "img/arabic.svg",
+      thumb: "img/arabic.svg",
+      endpoint: "/ask-by-question-id-arabic-stream",
+      platform: "befirst",
+      greeting: "أهلاً بيك، أنا مساعد اللغة العربية في Be First. ابعتلي سؤال نحو أو بلاغة أو نص — مكتوب أو صورة.",
+      suggestions: ["أعرب الجملة دي", "إيه الفرق بين التشبيه والاستعارة؟", "اشرحلي أسلوب الشرط"],
+    },
+    english: {
+      assistant: true,
+      name: "مساعد اللغة الإنجليزية",
+      short: "مساعد الإنجليزي",
+      subject: "اللغة الإنجليزية",
+      highlight: "english",
+      photo: "img/english.svg",
+      thumb: "img/english.svg",
+      endpoint: "/ask-by-question-id-english-stream",
+      platform: "befirst",
+      greeting: "أهلاً بيك، أنا مساعد اللغة الإنجليزية في Be First. ابعتلي أي سؤال Grammar أو Vocabulary أو قطعة — مكتوبة أو صورة.",
+      suggestions: ["اشرحلي الـ Present Perfect", "إمتى أستخدم who و which؟", "صحّحلي الجملة دي"],
+    },
   };
+  // سطر التعريف تحت الاسم: "مدرس الكيمياء الذكي" للمدرسين، "مساعد Be First الذكي" للمساعدين
+  const roleLine = (T) => (T.assistant ? "مساعد Be First الذكي" : `مدرس ${T.subject} الذكي`);
 
   // 🔌 بيانات الطالب — من الرابط (?student_id=&student_name=&grade_name=) أو من المنصة بـ postMessage تحت.
   //    student_id: مطلوب وثابت | student_name: الـ AI بينادي بالاسم الأول | grade_name: بيظبط مستوى الشرح
@@ -124,20 +181,21 @@
 
   // ═════════════ الشاشة الرئيسية ═════════════
   const grid = document.querySelector(".teachers");
+  const assistantsGrid = document.querySelector(".assistants");
   for (const [id, t] of Object.entries(TEACHERS)) {
     migrate(id);
     const b = document.createElement("button");
-    b.className = "teacher";
+    b.className = t.assistant ? "teacher small" : "teacher";
     b.type = "button";
     b.innerHTML = `
       <span class="frame"><span class="arch"><img src="${t.photo}" alt="${t.name}"></span></span>
       <span class="plinth" aria-hidden="true"></span>
       <span class="t-name">${t.name}</span>
-      <span class="subject">${t.subject}</span>
+      <span class="subject">${t.assistant ? "مساعد Be First الذكي" : t.subject}</span>
       <span class="start">ابدأ المحادثة</span>
       <span class="past" data-count="${id}"></span>`;
     b.addEventListener("click", () => { location.hash = id; });
-    grid.appendChild(b);
+    (t.assistant ? assistantsGrid : grid).appendChild(b);
   }
   const countText = (n) => (n === 1 ? "محادثة سابقة" : n === 2 ? "محادثتين سابقين" : n <= 10 ? `${n} محادثات سابقة` : `${n} محادثة سابقة`);
   function renderHomeCounts() {
@@ -173,7 +231,7 @@
     $("chatAvatar").alt = T.name;
     $("chatName").textContent = T.name;
     $("chatSubject").innerHTML = `<span class="live" aria-hidden="true"></span>`;
-    $("chatSubject").append(`مدرس ${T.subject} الذكي`);
+    $("chatSubject").append(roleLine(T));
     $("drawerSub").textContent = `مع ${T.name}`;
     home.hidden = true;
     chat.hidden = false;
@@ -386,7 +444,7 @@
     w.innerHTML = `
       <span class="frame welcome-frame"><span class="arch"><img src="${T.photo}" alt=""></span></span>
       <div class="welcome-name">${T.name}</div>
-      <div class="welcome-sub">مدرس ${T.subject} الذكي</div>
+      <div class="welcome-sub">${roleLine(T)}</div>
       <p class="welcome-text"></p>
       <div class="suggestions welcome-suggestions"></div>`;
     w.querySelector(".welcome-text").textContent = T.greeting;
@@ -605,6 +663,7 @@
     fd.append("question", text || "جاوب على الصورة");
     if (c.id) fd.append("notebook_id", c.id);
     for (const [k, v] of Object.entries(student)) if (v) fd.append(k, v);
+    if (TEACHERS[c.teacher].platform) fd.append("platform", TEACHERS[c.teacher].platform);
     if (file) fd.append("image", file, file.name || "question.jpg");
     // 🔌 ريبلاي: بنبعت الـ ts بتاع الرسالة بس، والسيرفر بيجيب نصها وصورتها من نفس المحادثة بنفسه
     if (reply && reply.ts) fd.append("reply_to_ts", reply.ts);
@@ -671,7 +730,7 @@
   // الطالب بيختار أي رسالة (سؤاله أو رد المدرس، نص أو صورة) ويكمل عليها، والمدرس يفتكر سياقها
   // من غير ما الطالب يبعت الصورة تاني أو ينسخ الكلام. السيرفر بيجيب الرسالة نفسها بالـ ts.
   const replyBar = $("replyBar");
-  const who = (role) => (role === "user" ? "إنت" : `${TEACHERS[conv.teacher].name.replace(/^م\//, "")} AI`);
+  const who = (role) => (role === "user" ? "إنت" : TEACHERS[conv.teacher].short || `${TEACHERS[conv.teacher].name.replace(/^م\//, "")} AI`);
   const plain = (t) => String(t || "").replace(/<svg[\s\S]*?<\/svg>/gi, " ").replace(/<img\b[^>]*>/gi, " [رسم] ")
     .replace(/<[^>]+>/g, " ").replace(/\*\*|__|`|^\s*#+\s*/gm, "").replace(/\*\(جاري تحضير الرسم التوضيحي\.\.\.\)\*/g, "")
     .replace(/[🔹🔸💡📌✅❌⚠️🎯✨]/gu, "").replace(/\s+/g, " ").trim();

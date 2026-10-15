@@ -84,6 +84,7 @@ window.location.href = url.toString();   // أو window.open(url, "_blank")
 | `.../befirst-ai/?...` | شاشة اختيار المدرس |
 | `.../befirst-ai/?...#jawad` | آخر محادثة مع عبدالجواد (أو جديدة لو مفيش) |
 | `.../befirst-ai/?...#elbasha` | آخر محادثة مع الباشا |
+| `.../befirst-ai/?...#physics` (أو `biogeo` / `arabic` / `english`) | آخر محادثة مع مساعد المادة |
 | `.../befirst-ai/?...#jawad/new` | محادثة جديدة مع عبدالجواد |
 
 مثلًا: زرار "اسأل عبدالجواد AI" جوه صفحة كورس الكيمياء يفتح `#jawad` على طول.
