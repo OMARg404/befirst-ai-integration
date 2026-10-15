@@ -668,8 +668,11 @@
     // 🔌 ريبلاي: بنبعت الـ ts بتاع الرسالة بس، والسيرفر بيجيب نصها وصورتها من نفس المحادثة بنفسه
     if (reply && reply.ts) fd.append("reply_to_ts", reply.ts);
 
-    let answer = "", errorMsg = "", frame = 0, botTs = null;
-    const paint = () => { frame = 0; if (conv === c) { fillBot(b, answer, { done: false }); scrollDown(); } };
+    let answer = "", errorMsg = "", frame = 0, lastPaint = 0, botTs = null;
+    // الرسالة بتتعاد من الأول في كل رسمة (format + تلوين)، فبنرسم كل 100ms بالكتير مش كل فريم —
+    // من غير كده الردود الطويلة كانت بتقطّع على الموبايلات الضعيفة (44fps بدل 60)، والفرق في الكتابة مش باين
+    const PAINT_MS = 100;
+    const paint = () => { frame = 0; lastPaint = performance.now(); if (conv === c) { fillBot(b, answer, { done: false }); scrollDown(); } };
 
     try {
       const res = await fetch(API + TEACHERS[c.teacher].endpoint, { method: "POST", body: fd });
@@ -702,14 +705,14 @@
             });
           }
           if (ev.error) errorMsg = ev.error;
-          if (ev.chunk) { answer += ev.chunk; if (!frame) frame = requestAnimationFrame(paint); }
+          if (ev.chunk) { answer += ev.chunk; if (!frame) frame = setTimeout(paint, Math.max(0, lastPaint + PAINT_MS - performance.now())); }
         }
       }
     } catch {
       errorMsg = "مش قادر أوصل للسيرفر دلوقتي. اتأكد من النت وجرب تاني.";
     }
 
-    if (frame) cancelAnimationFrame(frame);
+    if (frame) clearTimeout(frame);
     if (answer.trim()) {
       const botMsg = { role: "bot", text: answer, ts: botTs };
       c.messages.push(botMsg);
